@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Barberbox — Преобрести</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0c0f;
+      --card:#111214;
+      --accent:#c9a14b;
+      --muted:#9aa1a8;
+      --white:#f6f6f6;
+    }
+    body{margin:0;background:var(--bg);color:var(--white);font-family:'Montserrat',sans-serif;-webkit-font-smoothing:antialiased}
+    header{
+      display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,0.03);
+      background:linear-gradient(180deg, rgba(11,12,15,0.6), rgba(11,12,15,0.2));position:sticky;top:0;z-index:20;
+    }
+    .logo{display:flex;gap:12px;align-items:center}
+    .mark{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#222,#333);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent)}
+    main{max-width:980px;margin:28px auto;padding:0 20px}
+    .product-card{
+      display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:center;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:20px;border-radius:14px;border:1px solid rgba(255,255,255,0.03);
+    }
+    .product-card img{width:100%;height:320px;object-fit:cover;border-radius:10px}
+    .meta h2{margin:0 0 6px 0}
+    .price{font-size:28px;color:var(--accent);font-weight:700;margin:10px 0}
+    .buy-btn{background:var(--accent);border:none;padding:12px 16px;border-radius:10px;color:#0a0a0a;font-weight:700;cursor:pointer}
+    .desc{color:var(--muted);line-height:1.5}
+    .note{font-size:13px;color:var(--muted);margin-top:12px}
+
+    /* payment modal */
+    .modal {
+      position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,2,2,0.6);z-index:80;
+    }
+    .modal.open{display:flex}
+    .modal-inner{width:360px;background:var(--card);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.04)}
+    .modal-inner h3{margin:0 0 10px 0}
+    .field{margin:10px 0;display:flex;flex-direction:column}
+    .field input{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--white)}
+    .pay-btn{background:var(--accent);border:none;padding:10px;border-radius:8px;color:#080808;width:100%;font-weight:700;cursor:pointer;margin-top:10px}
+    .close{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:14px}
+
+    @media (max-width:760px){
+      .product-card{grid-template-columns:1fr;grid-auto-rows:auto}
+      .product-card img{height:240px}
+      .modal-inner{width:92%}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="mark">B</div>
+      <div>
+        <div style="font-weight:700">Barberbox</div>
+        <div style="font-size:12px;color:var(--muted)">Магазин</div>
+      </div>
+    </div>
+    <nav>
+      <a href="index.html" style="color:var(--muted);margin-left:14px">Главная</a>
+      <a href="buy.html" style="color:var(--muted);margin-left:14px">Преобрести</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1 style="margin-bottom:12px">Наши товары для ухода за бородой</h1>
+
+    <div class="product-card">
+      <div>
+        <img src="https://images.unsplash.com/photo-1582606723119-29c1a48a4d58?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="Шампунь для бороды">
+      </div>
+      <div class="meta">
+        <h2>Шампунь для бороды — Barberbox Care</h2>
+        <div class="price">500 ₽</div>
+        <p class="desc">Нежная формула для ежедневного ухода, устраняет перхоть, смягчает и облегчает укладку. Подходит для всех типов бороды.</p>
+        <div style="margin-top:14px">
+          <button class="buy-btn" id="openPay">Оплатить картой</button>
+        </div>
+        <div class="note">Доставка и оплата — демонстрационный режим. Нажмите «Оплатить картой» чтобы открыть тестовую форму.</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Payment Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-inner">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h3>Оплата — 500 ₽</h3>
+        <button class="close" id="closeModal">✕</button>
+      </div>
+
+      <div class="field">
+        <label style="font-size:13px;color:var(--muted)">Номер карты</label>
+        <input id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" inputmode="numeric">
+      </div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1" class="field">
+          <label style="font-size:13px;color:var(--muted)">Срок (MM/YY)</label>
+          <input id="cardExp" placeholder="12/28" maxlength="5">
+        </div>
+        <div style="width:120px" class="field">
+          <label style="font-size:13px;color:var(--muted)">CVC</label>
+          <input id="cardCvc" placeholder="123" maxlength="4" inputmode="numeric">
+        </div>
+      </div>
+
+      <button class="pay-btn" id="payBtn">Оплатить</button>
+      <div style="margin-top:10px;font-size:13px;color:var(--muted)">
+        Тестовые реквизиты: карта <strong>1234 5678 9012 3456</strong>, срок <strong>12/28</strong>, CVC <strong>123</strong>.
+      </div>
+      <div id="payResult" style="margin-top:10px;font-size:14px;"></div>
+    </div>
+  </div>
+
+  <script>
+    // modal controls
+    const modal = document.getElementById('modal');
+    document.getElementById('openPay').addEventListener('click', ()=> modal.classList.add('open'));
+    document.getElementById('closeModal').addEventListener('click', ()=> {
+      modal.classList.remove('open');
+      resetForm();
+    });
+
+    // simple formatting for card number
+    const cardInput = document.getElementById('cardNumber');
+    cardInput.addEventListener('input', (e)=>{
+      let v = e.target.value.replace(/\D/g,'').slice(0,16);
+      e.target.value = v.replace(/(.{4})/g,'$1 ').trim();
+    });
+
+    const expInput = document.getElementById('cardExp');
+    expInput.addEventListener('input', (e)=>{
+      let v = e.target.value.replace(/\D/g,'').slice(0,4);
+      if(v.length>2) v = v.slice(0,2) + '/' + v.slice(2);
+      e.target.value = v;
+    });
+
+    function resetForm(){
+      document.getElementById('cardNumber').value='';
+      document.getElementById('cardExp').value='';
+      document.getElementById('cardCvc').value='';
+      document.getElementById('payResult').innerHTML='';
+    }
+
+    document.getElementById('payBtn').addEventListener('click', ()=>{
+      const num = document.getElementById('cardNumber').value.replace(/\s/g,'');
+      const exp = document.getElementById('cardExp').value;
+      const cvc = document.getElementById('cardCvc').value;
+      const result = document.getElementById('payResult');
+
+      // simple validation
+      if(!num || !exp || !cvc){
+        result.style.color = '#ffb4b4';
+        result.textContent = 'Пожалуйста, заполните все поля';
+        return;
+      }
+
+      // fake processing delay
+      result.style.color = 'var(--muted)';
+      result.textContent = 'Обработка платежа...';
+      setTimeout(()=>{
+        // check test credentials
+        if(num === '1234567890123456' && exp === '12/28' && (cvc === '123' || cvc === '0123')){
+          result.style.color = 'lightgreen';
+          result.innerHTML = 'Платёж успешно обработан (тестовый режим). Спасибо!<br>Заказ: Шампунь для бороды — 500 ₽';
+        } else {
+          result.style.color = '#ffb4b4';
+          result.textContent = 'Ошибка оплаты: неверные реквизиты (используйте тестовые данные внизу).';
+        }
+      }, 900);
+    });
+  </script>
+</body>
+</html>
